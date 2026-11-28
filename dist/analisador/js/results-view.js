@@ -12,7 +12,9 @@ export function showResults({ totalPages, analyzed, errors, summary, pricing, pr
   byId("json").disabled = !pricing;
   if (!summary) return;
 
-  const { distribution } = summary;
+  const { automaticCategory, average, distribution } = summary;
+  byId("document-category").textContent = percent(automaticCategory);
+  byId("document-average").textContent = percent(average);
   byId("distribution").replaceChildren(...Object.entries(distribution).map(([category, count]) => {
     const item = document.createElement("li");
     item.textContent = `${percent(category)} · ${count} ${count === 1 ? "página" : "páginas"}`;
