@@ -7,9 +7,6 @@ export function showResults({ totalPages, analyzed, errors, summary, pricing, pr
   byId("results").hidden = !summary && !analyzed && !errors;
   byId("complete-summary").hidden = !summary;
   byId("counts").textContent = `${summary ? "" : "Resultado parcial · "}${totalPages} no total · ${analyzed} analisadas · ${errors} com erro`;
-  byId("csv").hidden = !summary;
-  byId("json").hidden = !summary;
-  byId("json").disabled = !pricing;
   if (!summary) return;
 
   const { automaticCategory, distribution } = summary;

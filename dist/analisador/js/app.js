@@ -1,10 +1,8 @@
 import { analysisConfig as defaultConfig, getAnalysisConfig, contactUrl } from "./config.js";
-import { analyzePdf, AnalysisError, pdfjsVersion } from "./pdf-renderer.js";
+import { analyzePdf, AnalysisError } from "./pdf-renderer.js";
 import { classifyDocument } from "./document-classifier.js";
-import { categoryLimits } from "./page-classifier.js";
 import { calculateBookPricing, getBookTier } from "./price-calculator.js";
 import { showResults } from "./results-view.js";
-import { exportCsv, exportJson } from "./export-results.js";
 
 const byId = (id) => document.getElementById(id);
 const fileInput = byId("file");
@@ -203,12 +201,5 @@ byId("contact").addEventListener("click", () => {
   }
   byId("contact-detail").textContent = "Peça uma conferência pelo canal habitual da Gráfica Kriar e anexe o PDF na conversa.";
   byId("contact-dialog").showModal();
-});
-byId("csv").addEventListener("click", () => { if (summary) exportCsv(pages); });
-byId("json").addEventListener("click", () => {
-  if (summary && pricing) exportJson({
-    file, pages, settings: settings(), summary, manual: null, pricing,
-    analysis: { ...analysisConfig, pdfjsVersion, categoryLimits, visualIndexDecimalPlaces: 0 },
-  });
 });
 updateResults();
