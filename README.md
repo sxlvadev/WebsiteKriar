@@ -38,7 +38,7 @@ Ao pedir orçamento pelo catálogo, o formulário recebe o produto e o serviço 
 1. Selecione ou arraste um PDF de até 100 MiB e 500 páginas.
 2. Escolha a impressora (Canon ou Epson), o papel (A4 ou A3), os lados da impressão e a quantidade de exemplares.
 3. Clique em **Simular impressão**. A página rola até a barra de progresso e permite cancelar a análise.
-4. Consulte a quantidade de páginas em cada categoria de índice visual (5%, 20%, 50% e 100%), as folhas por exemplar, o preço unitário e o total estimado. O resultado também mostra a categoria do PDF e a média das categorias de todas as páginas. O orçamento usa a categoria automática do documento, definida a partir dessa média.
+4. Consulte a quantidade de páginas em cada categoria de índice visual (5%, 20%, 50% e 100%), as folhas por exemplar, o preço unitário e o total estimado. O resultado mostra a faixa em que o PDF se encaixa para o orçamento. Essa faixa é definida pela média das categorias de todas as páginas.
 5. Se necessário, exporte os resultados em CSV ou JSON.
 
 O PDF.js processa o arquivo no navegador. Capa, acabamento, preparação e taxas de venda são calculados à parte.
