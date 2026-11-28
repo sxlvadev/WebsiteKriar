@@ -146,8 +146,6 @@
 .book-analyzer .metrics { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.875rem; margin:1.75rem 0 2rem; }
 .book-analyzer .metrics > div { min-width:0; gap:.75rem; padding:1.25rem; border-radius:1rem; color:#b8b8bf; }
 .book-analyzer .metrics strong { font-size:clamp(1.5rem,2.5vw,2rem); line-height:1.2; letter-spacing:-.04em; color:#fff; }
-.book-analyzer .metrics .document-range { background:#00bce710; color:#a2dce9; }
-.book-analyzer .metrics .document-range strong { color:var(--cyan); }
 .book-analyzer .metrics .total { background:var(--yellow); color:#292400; }
 .book-analyzer .metrics .total strong { color:#080809; font-size:clamp(2rem,4vw,3rem); }
 .book-analyzer .distribution { margin:.75rem 0 0; padding:0; }
