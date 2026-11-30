@@ -66,7 +66,7 @@ function updateResults() {
   try {
     const tier = getBookTier(currentSettings.copies);
     copies.setCustomValidity("");
-    const monoTier = currentSettings.copies <= 100 ? "1 a 100 exemplares" : currentSettings.copies <= 1000 ? "101 a 1.000 exemplares" : "sob consulta";
+    const monoTier = currentSettings.copies <= 100 ? "1 a 100 exemplares" : "101 exemplares ou mais";
     const label = currentSettings.ink === "color" ? tier.label : currentSettings.ink === "mono" ? monoTier : `colorida: ${tier.label} · P&B: ${monoTier}`;
     quantityNote.textContent = summary
       ? `Faixa de preço · ${label}`

@@ -43,7 +43,6 @@ export function quotePrintJob(pages, documentCategory, settings) {
   for (let i = 0; i < pages.length; i += step) {
     const back = step === 2 ? pages[i + 1] : undefined;
     const color = ink === "mixed" && (pages[i].hasColor || back?.hasColor);
-    if (!color && copies > 1000) throw new RangeError("Acima de 1.000 exemplares, consulte a gráfica para o preço P&B.");
     if (color) colorSheets++;
     const column = (paper === "A3" ? 2 : 0) + (back ? 1 : 0);
     salePerCopyCents += (color ? colorRates : monoRates)[column];

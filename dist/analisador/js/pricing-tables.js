@@ -36,6 +36,7 @@ export const bookTiers = {
   aPartir100: { id: "aPartir100", label: "100 livros ou mais", marginPercent: 50 },
 };
 
+// A faixa large usa margem de 50% a partir de 101 exemplares.
 export const monochromeRates = {
   canon: { small: [74, 78, 98, 106], large: [44, 47, 59, 64] },
   epson: { small: [87, 96, 125, 142], large: [35, 39, 50, 57] },

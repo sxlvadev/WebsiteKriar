@@ -43,7 +43,7 @@ Ao pedir orçamento pelo catálogo, o formulário recebe o produto e o serviço 
 | Modo de cor | Como o simulador estima o preço |
 | --- | --- |
 | Colorida | Aplica a tabela colorida ao PDF inteiro. A média das categorias de todas as páginas define a faixa de cobertura. A faixa de tiragem muda a partir de 100 exemplares. |
-| Preto e branco | Usa o preço por folha física de texto comum em sulfite, conforme impressora, formato, lados e tiragem. As faixas são de 1 a 100 e de 101 a 1.000 exemplares. Acima disso, o preço P&B é sob consulta. |
+| Preto e branco | Usa o preço por folha física de texto comum em sulfite, conforme impressora, formato, lados e tiragem. As faixas são de 1 a 100 e de 101 exemplares em diante. A faixa de 50% de margem também vale acima de 1.000 exemplares, inclusive para as folhas P&B do modo misto. |
 | Mista | Detecta cor por página. A média das categorias das páginas com cor define a faixa colorida. Em frente e verso, uma face com cor já faz a folha inteira entrar na tabela colorida. Folhas inteiramente P&B usam a tabela P&B. |
 
 Em frente e verso, se o PDF tiver um número ímpar de páginas, a última folha de cada exemplar usa a tarifa de frente. Por exemplo, um PDF de dez páginas com apenas a capa colorida gera uma folha colorida e quatro P&B por exemplar no modo misto.
