@@ -35,3 +35,8 @@ export const bookTiers = {
   ate99: { id: "ate99", label: "1 a 99 livros", marginPercent: 80 },
   aPartir100: { id: "aPartir100", label: "100 livros ou mais", marginPercent: 50 },
 };
+
+export const monochromeRates = {
+  canon: { small: [74, 78, 98, 106], large: [44, 47, 59, 64] },
+  epson: { small: [87, 96, 125, 142], large: [35, 39, 50, 57] },
+};

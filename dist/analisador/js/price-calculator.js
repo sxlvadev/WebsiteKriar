@@ -1,4 +1,5 @@
-import { bookTiers, prices } from "./pricing-tables.js";
+import { classifyDocument } from "./document-classifier.js";
+import { bookTiers, prices, monochromeRates } from "./pricing-tables.js";
 
 export function getBookTier(copies) {
   if (!Number.isSafeInteger(copies) || copies < 1) {
@@ -25,4 +26,32 @@ export function calculateBookPricing(pageCount, category, { printer, paper, mode
     salePerCopyCents,
     saleTotalCents,
   };
+}
+
+export function quotePrintJob(pages, documentCategory, settings) {
+  const { ink, copies, mode, printer, paper } = settings;
+  if (ink === "color") return calculateBookPricing(pages.length, documentCategory, settings);
+
+  const tier = getBookTier(copies);
+  const colorPages = ink === "mixed" ? pages.filter(page => page.hasColor) : [];
+  const colorCategory = colorPages.length ? classifyDocument(colorPages).automaticCategory : null;
+  const colorRates = prices[printer][tier.id][colorCategory];
+  const monoRates = monochromeRates[printer][copies <= 100 ? "small" : "large"];
+  const step = mode === "duplex" ? 2 : 1;
+  let colorSheets = 0;
+  let salePerCopyCents = 0;
+  for (let i = 0; i < pages.length; i += step) {
+    const back = step === 2 ? pages[i + 1] : undefined;
+    const color = ink === "mixed" && (pages[i].hasColor || back?.hasColor);
+    if (!color && copies > 1000) throw new RangeError("Acima de 1.000 exemplares, consulte a gráfica para o preço P&B.");
+    if (color) colorSheets++;
+    const column = (paper === "A3" ? 2 : 0) + (back ? 1 : 0);
+    salePerCopyCents += (color ? colorRates : monoRates)[column];
+  }
+  const saleTotalCents = salePerCopyCents * copies;
+  if (!Number.isSafeInteger(saleTotalCents)) throw new RangeError("O preço excede o limite de cálculo.");
+  const sheetsPerCopy = Math.ceil(pages.length / step);
+  const duplexSheets = mode === "duplex" ? Math.floor(pages.length / 2) : 0;
+  return { sheetsPerCopy, duplexSheets, simplexSheets: sheetsPerCopy - duplexSheets,
+    salePerCopyCents, saleTotalCents, colorSheets, monoSheets: sheetsPerCopy - colorSheets, colorCategory };
 }

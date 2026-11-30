@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { classify, classifyPage } from "../dist/analisador/js/page-classifier.js";
 import { classifyDocument } from "../dist/analisador/js/document-classifier.js";
-import { calculateBookPricing } from "../dist/analisador/js/price-calculator.js";
+import { calculateBookPricing, quotePrintJob } from "../dist/analisador/js/price-calculator.js";
 import { measurePixels } from "../dist/analisador/js/pixel-analyzer.js";
 
 const settings = { printer: "canon", paper: "A4", mode: "simplex", copies: 1 };
@@ -76,14 +76,41 @@ test("precificação rejeita tiragem inválida e total fora da precisão em cent
 test("branco tolerado conta na área total com escurecimento zero", () => {
   const pixels = (...colors) => Uint8ClampedArray.from(colors.flatMap((rgb) => [...rgb, 255]));
   assert.deepEqual(measurePixels(pixels([255, 255, 255], [247, 247, 247]), 8), {
-    area: 0, intensity: null, visualIndex: 0,
+    hasColor: false, area: 0, intensity: null, visualIndex: 0,
   });
   assert.deepEqual(measurePixels(pixels([255, 255, 255], [0, 0, 0]), 8), {
-    area: 50, intensity: 100, visualIndex: 50,
+    hasColor: false, area: 50, intensity: 100, visualIndex: 50,
   });
   assert.deepEqual(measurePixels(pixels([0, 0, 0]), 8), {
-    area: 100, intensity: 100, visualIndex: 100,
+    hasColor: false, area: 100, intensity: 100, visualIndex: 100,
   });
   assert.ok(measurePixels(pixels([255, 255, 0]), 8).visualIndex < 8);
   assert.ok(measurePixels(pixels([235, 235, 235]), 8).visualIndex > 5);
+});
+
+test("P&B aplica a faixa do lote por folha física, inclusive com última página isolada", () => {
+  const pages = Array(3).fill({ category: 100, hasColor: true });
+  for (const [printer, paper, small, large] of [
+    ["canon", "A4", 152, 91], ["canon", "A3", 204, 123],
+    ["epson", "A4", 183, 74], ["epson", "A3", 267, 107],
+  ]) {
+    for (const copies of [1, 100, 101, 1000]) {
+      const result = quotePrintJob(pages, 100, { printer, paper, copies, ink: "mono", mode: "duplex" });
+      assert.equal(result.saleTotalCents, copies * (copies <= 100 ? small : large));
+    }
+  }
+  assert.throws(() => quotePrintJob(pages, 100, { ...settings, ink: "mono", copies: 1001 }), /consulte/);
+});
+
+test("misto preserva a ordem das faces e permite faixas diferentes no exemplar 100", () => {
+  const pages = [false, true, false].map(hasColor => ({ category: hasColor ? 20 : 5, hasColor }));
+  const result = quotePrintJob(pages, 20, { ...settings, ink: "mixed", mode: "duplex", copies: 100 });
+  assert.equal(result.salePerCopyCents, 170 + 74);
+  assert.equal(result.colorSheets, 1);
+  assert.equal(result.monoSheets, 1);
+});
+
+test("detecção distingue pigmento colorido de tons de cinza", () => {
+  assert.equal(measurePixels([200, 30, 50, 255], 8).hasColor, true);
+  assert.equal(measurePixels([30, 31, 32, 255], 8).hasColor, false);
 });

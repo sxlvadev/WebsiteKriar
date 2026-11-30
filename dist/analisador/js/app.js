@@ -1,7 +1,7 @@
 import { analysisConfig as defaultConfig, getAnalysisConfig, contactUrl } from "./config.js";
 import { analyzePdf, AnalysisError } from "./pdf-renderer.js";
 import { classifyDocument } from "./document-classifier.js";
-import { calculateBookPricing, getBookTier } from "./price-calculator.js";
+import { quotePrintJob, getBookTier } from "./price-calculator.js";
 import { showResults } from "./results-view.js";
 
 const byId = (id) => document.getElementById(id);
@@ -43,6 +43,7 @@ function fileLimits() {
 
 function settings() {
   return {
+    ink: byId("ink").value,
     printer: byId("printer").value,
     paper: byId("paper").value,
     mode: byId("mode").value,
@@ -54,21 +55,29 @@ function updateResults() {
   let pricingError = "";
   pricing = null;
   const currentSettings = settings();
+  const inkNotes = {
+    color: "Tabela colorida pela cobertura média do PDF.",
+    mono: "Tabela P&B para texto comum em papel sulfite. Imagens densas podem exigir conferência.",
+    mixed: "Detecção pela cor visível de cada página. Em frente e verso, uma face colorida torna a folha colorida. A faixa colorida usa a média das páginas com cor. A tabela P&B considera texto comum."
+  };
+  byId("ink-note").textContent = inkNotes[currentSettings.ink];
   const copies = byId("copies");
   const quantityNote = byId("quantity-note");
   try {
     const tier = getBookTier(currentSettings.copies);
     copies.setCustomValidity("");
+    const monoTier = currentSettings.copies <= 100 ? "1 a 100 exemplares" : currentSettings.copies <= 1000 ? "101 a 1.000 exemplares" : "sob consulta";
+    const label = currentSettings.ink === "color" ? tier.label : currentSettings.ink === "mono" ? monoTier : `colorida: ${tier.label} · P&B: ${monoTier}`;
     quantityNote.textContent = summary
-      ? `Faixa de preço · ${tier.label}`
-      : `Faixa de preço · ${tier.label}. Analise o PDF para calcular o preço.`;
+      ? `Faixa de preço · ${label}`
+      : `Faixa de preço · ${label}. Analise o PDF para calcular o preço.`;
   } catch (error) {
     copies.setCustomValidity(error.message);
     quantityNote.textContent = error.message;
   }
   if (summary && copies.validity.valid) {
     try {
-      pricing = calculateBookPricing(totalPages, summary.automaticCategory, currentSettings);
+      pricing = quotePrintJob(pages, summary.automaticCategory, currentSettings);
     } catch (error) {
       pricingError = error.message;
     }

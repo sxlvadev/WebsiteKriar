@@ -43,10 +43,12 @@
           <div class="fields">
             <label>Impressora<select id="printer"><option value="canon">Canon C3226i · GPR-53</option><option value="epson">Epson WF-7310 · bulk</option></select></label>
             <label>Formato<select id="paper"><option>A4</option><option>A3</option></select></label>
-            <label>Modo<select id="mode"><option value="simplex">Somente frente</option><option value="duplex">Frente e verso</option></select></label>
+            <label>Cor da impressão<select id="ink"><option value="color">Colorida · PDF inteiro</option><option value="mono">Preto e branco · PDF inteiro</option><option value="mixed">Mista · detectar por página</option></select></label>
+            <label>Lados<select id="mode"><option value="simplex">Somente frente</option><option value="duplex">Frente e verso</option></select></label>
             <label>Quantidade de exemplares<input id="copies" type="number" value="1" min="1" step="1" required inputmode="numeric" aria-describedby="quantity-note"></label>
           </div>
           <p class="muted print-note">Uma página por lado, com ajuste proporcional ao papel.</p>
+          <p class="muted" id="ink-note"></p>
           <p class="muted" id="quantity-note" aria-live="polite"></p>
           <button class="primary" id="analyze" type="submit" disabled>Simular impressão</button>
           <button type="button" id="cancel" hidden>Cancelar análise</button>
