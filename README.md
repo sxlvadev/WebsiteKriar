@@ -36,9 +36,17 @@ Ao pedir orçamento pelo catálogo, o formulário recebe o produto e o serviço 
 ## Simulador de impressões
 
 1. Selecione ou arraste um PDF de até 100 MiB e 500 páginas.
-2. Escolha a impressora (Canon ou Epson), o papel (A4 ou A3), os lados da impressão e a quantidade de exemplares.
+2. Escolha a impressora (Canon ou Epson), o papel (A4 ou A3), o modo de cor, os lados da impressão e a quantidade de exemplares.
 3. Clique em **Simular impressão**. A página rola até a barra de progresso e permite cancelar a análise.
-4. Consulte a quantidade de páginas em cada categoria de índice visual (5%, 20%, 50% e 100%), as folhas por exemplar, o preço unitário e o total estimado. A faixa do PDF aparece em um card com o mesmo estilo de “Por exemplar” e indica a categoria usada no orçamento. Essa faixa é definida pela média das categorias de todas as páginas.
+4. Consulte a quantidade de páginas em cada categoria de índice visual (5%, 20%, 50% e 100%), as folhas por exemplar, o preço unitário e o total estimado.
+
+| Modo de cor | Como o simulador estima o preço |
+| --- | --- |
+| Colorida | Aplica a tabela colorida ao PDF inteiro. A média das categorias de todas as páginas define a faixa de cobertura. A faixa de tiragem muda a partir de 100 exemplares. |
+| Preto e branco | Usa o preço por folha física de texto comum em sulfite, conforme impressora, formato, lados e tiragem. As faixas são de 1 a 100 e de 101 a 1.000 exemplares. Acima disso, o preço P&B é sob consulta. |
+| Mista | Detecta cor por página. A média das categorias das páginas com cor define a faixa colorida. Em frente e verso, uma face com cor já faz a folha inteira entrar na tabela colorida. Folhas inteiramente P&B usam a tabela P&B. |
+
+Em frente e verso, se o PDF tiver um número ímpar de páginas, a última folha de cada exemplar usa a tarifa de frente. Por exemplo, um PDF de dez páginas com apenas a capa colorida gera uma folha colorida e quatro P&B por exemplar no modo misto.
 
 O PDF.js processa o arquivo no navegador. Capa, acabamento, preparação e taxas de venda são calculados à parte.
 
