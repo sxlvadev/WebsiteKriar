@@ -102,9 +102,11 @@ test("P&B aplica a faixa do lote por folha física, inclusive com última págin
 });
 
 test("misto preserva a ordem das faces e permite faixas diferentes no exemplar 100", () => {
-  const pages = [false, true, false].map(hasColor => ({ category: hasColor ? 20 : 5, hasColor }));
+  const pages = [false, true, false].map(hasColor => ({ category: hasColor ? 100 : 5, visualIndex: hasColor ? 65 : 5, area: hasColor ? 75 : 5, hasColor }));
   const result = quotePrintJob(pages, 20, { ...settings, ink: "mixed", mode: "duplex", copies: 100 });
-  assert.equal(result.salePerCopyCents, 170 + 74);
+  assert.equal(result.salePerCopyCents, 362 + 74);
+  assert.equal(result.colorSheetAverage, 40);
+  assert.equal(result.colorCategory, 50);
   assert.equal(result.colorSheets, 1);
   assert.equal(result.monoSheets, 1);
 });
@@ -115,7 +117,7 @@ test("detecção distingue pigmento colorido de tons de cinza", () => {
 });
 
 test("misto mantém a tarifa P&B de volume acima de 1.000 exemplares", () => {
-  const pages = [true, false, false].map(hasColor => ({ category: hasColor ? 20 : 5, hasColor }));
+  const pages = [true, false, false].map(hasColor => ({ category: hasColor ? 20 : 5, visualIndex: hasColor ? 20 : 5, area: hasColor ? 20 : 5, hasColor }));
   const result = quotePrintJob(pages, 20, { ...settings, ink: "mixed", mode: "duplex", copies: 1001 });
   assert.equal(result.salePerCopyCents, 170 + 44);
   assert.equal(result.saleTotalCents, (170 + 44) * 1001);

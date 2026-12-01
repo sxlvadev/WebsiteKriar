@@ -21,6 +21,7 @@ export function showResults({ totalPages, analyzed, errors, summary, pricing, pr
   if (pricing?.monoSheets !== undefined) {
     byId("sheet-detail").textContent += ` · ${pricing.colorSheets} coloridas · ${pricing.monoSheets} P&B`;
     if (pricing.colorCategory) byId("sheet-detail").textContent += ` · faixa colorida: ${percent(pricing.colorCategory)}`;
+    if (pricing.colorSheetAverage != null) byId("sheet-detail").textContent += ` · cobertura média das folhas coloridas: ${percent(pricing.colorSheetAverage)}`;
   }
   byId("sale-per-copy").textContent = pricing ? moneyFormat.format(pricing.salePerCopyCents / 100) : "—";
   byId("sale-total").textContent = pricing ? moneyFormat.format(pricing.saleTotalCents / 100) : "—";
