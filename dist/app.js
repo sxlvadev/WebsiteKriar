@@ -126,7 +126,7 @@ pdfInput.addEventListener('change', async () => {
     }
     if (run.signal.aborted) return;
     pdfName.textContent = file.name;
-    const [renderer, { classifyDocument }] = await Promise.all([
+    const [renderer, { classifyDocument, analyzeDuplexSheets }] = await Promise.all([
       import('./analisador/js/pdf-renderer.js'),
       import('./analisador/js/document-classifier.js'),
     ]);
@@ -134,7 +134,7 @@ pdfInput.addEventListener('change', async () => {
     run.signal.throwIfAborted();
     const pages = [];
     await renderer.analyzePdf(file, config, run.signal, (total, page) => {
-      if (page) pages.push({ category: page.category, area: page.area, hasColor: page.hasColor });
+      if (page) pages.push(page);
       if (!run.signal.aborted) showStatus(`Analisando PDF: ${pages.length} de ${total} páginas.`);
     });
     if (run.signal.aborted) return;
@@ -146,6 +146,7 @@ pdfInput.addEventListener('change', async () => {
       mixedColorAverage: colorPages.length ? colorPages.reduce((sum, page) => sum + page.area, 0) / colorPages.length : null,
       mixedPageColors: pages.map(page => page.hasColor ? 'C' : 'P').join(''),
       mixedColorCoverage: colorPages.length ? classifyDocument(colorPages).automaticCategory : null,
+      duplex: analyzeDuplexSheets(pages),
       ...classifyDocument(pages),
     };
     form.elements.paginas.value = pages.length;
@@ -216,7 +217,15 @@ form.addEventListener('submit', event => {
       ...(data.get('cores') === 'Misto' ? [
         'Páginas com cor detectada por exemplar: ' + pdfAnalysis.colorPages,
         'Páginas sem cor detectada por exemplar: ' + (pdfAnalysis.pages - pdfAnalysis.colorPages),
-        'Sequência de impressão (C=colorida, P=P&B): ' + pdfAnalysis.mixedPageColors,
+        ...(data.get('lados') === 'Frente e verso' ? [
+          'Folhas coloridas frente e verso por exemplar: ' + pdfAnalysis.duplex.colorDuplex,
+          'Folhas P&B frente e verso por exemplar: ' + pdfAnalysis.duplex.monoDuplex,
+          'Página avulsa: ' + pdfAnalysis.duplex.last,
+          ...(pdfAnalysis.duplex.colorCategory === null ? [] : [
+            'Cobertura média das folhas coloridas: ' + coveragePercent(pdfAnalysis.duplex.colorAverage),
+            'Faixa das folhas coloridas: ' + pdfAnalysis.duplex.colorCategory + '%',
+          ]),
+        ] : ['Sequência de impressão (C=colorida, P=P&B): ' + pdfAnalysis.mixedPageColors]),
         ...(pdfAnalysis.mixedColorCoverage === null ? ['Faixa das páginas coloridas: Não se aplica (sem páginas coloridas)'] : [
           'Cobertura média das páginas coloridas: ' + coveragePercent(pdfAnalysis.mixedColorAverage),
           'Faixa das páginas coloridas: ' + pdfAnalysis.mixedColorCoverage + '%',

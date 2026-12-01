@@ -1,4 +1,4 @@
-import { classifyDocument } from "./document-classifier.js";
+import { analyzeDuplexSheets, classifyDocument } from "./document-classifier.js";
 import { bookTiers, prices, monochromeRates } from "./pricing-tables.js";
 
 export function getBookTier(copies) {
@@ -34,7 +34,9 @@ export function quotePrintJob(pages, documentCategory, settings) {
 
   const tier = getBookTier(copies);
   const colorPages = ink === "mixed" ? pages.filter(page => page.hasColor) : [];
-  const colorCategory = colorPages.length ? classifyDocument(colorPages).automaticCategory : null;
+  const duplexAnalysis = ink === "mixed" && mode === "duplex" ? analyzeDuplexSheets(pages) : null;
+  const colorCategory = duplexAnalysis ? duplexAnalysis.colorCategory
+    : colorPages.length ? classifyDocument(colorPages).automaticCategory : null;
   const colorRates = prices[printer][tier.id][colorCategory];
   const monoRates = monochromeRates[printer][copies <= 100 ? "small" : "large"];
   const step = mode === "duplex" ? 2 : 1;
@@ -52,5 +54,6 @@ export function quotePrintJob(pages, documentCategory, settings) {
   const sheetsPerCopy = Math.ceil(pages.length / step);
   const duplexSheets = mode === "duplex" ? Math.floor(pages.length / 2) : 0;
   return { sheetsPerCopy, duplexSheets, simplexSheets: sheetsPerCopy - duplexSheets,
-    salePerCopyCents, saleTotalCents, colorSheets, monoSheets: sheetsPerCopy - colorSheets, colorCategory };
+    salePerCopyCents, saleTotalCents, colorSheets, monoSheets: sheetsPerCopy - colorSheets, colorCategory,
+    colorSheetAverage: duplexAnalysis?.colorAverage };
 }
