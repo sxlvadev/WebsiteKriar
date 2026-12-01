@@ -19,7 +19,8 @@ const coveragePercent = value => coverageFormat.format(value) + '%';
 const pdfStatus = document.getElementById('quote-pdf-status');
 const printOptions = [
   ['paginas', 'Páginas por exemplar', 'number'],
-  ['papel', 'Papel desejado'],
+  ['papel', 'Tipo de papel', ['Sulfite A4 75 g', 'Sulfite A3 75 g', 'Outro (informe nos detalhes)', 'Quero orientação']],
+  ['impressora', 'Tipo de impressora', ['Jato de tinta (Epson)', 'Laser (Canon)', 'Quero orientação']],
   ['cores', 'Cor da impressão', ['Preto e branco', 'Colorido', 'Misto', 'Quero orientação']],
   ['lados', 'Lados impressos', ['Somente frente', 'Frente e verso', 'Quero orientação']],
 ];
@@ -133,12 +134,12 @@ pdfInput.addEventListener('change', async () => {
     run.signal.throwIfAborted();
     const pages = [];
     await renderer.analyzePdf(file, config, run.signal, (total, page) => {
-      if (page) pages.push({ category: page.category, area: page.area });
+      if (page) pages.push({ category: page.category, area: page.area, hasColor: page.hasColor });
       if (!run.signal.aborted) showStatus(`Analisando PDF: ${pages.length} de ${total} páginas.`);
     });
     if (run.signal.aborted) return;
     const averageArea = pages.reduce((sum, page) => sum + page.area, 0) / pages.length;
-    pdfAnalysis = { filename: file.name.replace(/[\r\n]/g, ' '), pages: pages.length, averageArea, ...classifyDocument(pages) };
+    pdfAnalysis = { filename: file.name.replace(/[\r\n]/g, ' '), pages: pages.length, averageArea, colorPages: pages.filter(page => page.hasColor).length, ...classifyDocument(pages) };
     form.elements.paginas.value = pages.length;
     result.hidden = true;
     whatsappOrder.removeAttribute('href');
@@ -204,6 +205,10 @@ form.addEventListener('submit', event => {
       'Arquivo: ' + pdfAnalysis.filename,
       'Cobertura média por face: ' + coveragePercent(pdfAnalysis.averageArea),
       'Categoria de cobertura do analisador: ' + pdfAnalysis.automaticCategory + '%',
+      ...(data.get('cores') === 'Misto' ? [
+        'Páginas com cor detectada por exemplar: ' + pdfAnalysis.colorPages,
+        'Páginas sem cor detectada por exemplar: ' + (pdfAnalysis.pages - pdfAnalysis.colorPages),
+      ] : []),
       'Vou anexar o PDF original nesta conversa.');
   }
   const details = String(data.get('detalhes') || '').trim();
