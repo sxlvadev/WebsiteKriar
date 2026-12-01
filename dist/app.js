@@ -14,6 +14,10 @@ const pdfChoose = document.getElementById('quote-pdf-choose');
 const pdfName = document.getElementById('quote-pdf-name');
 const quoteItem = document.getElementById('quote-item');
 const customerPhone = form.elements.whatsappCliente;
+const pdfCoverage = document.getElementById('quote-pdf-coverage');
+const pdfPages = document.getElementById('quote-pdf-pages');
+const coverageFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+const coveragePercent = value => coverageFormat.format(value) + '%';
 const pdfStatus = document.getElementById('quote-pdf-status');
 const printOptions = [
   ['paginas', 'Páginas por exemplar', 'number'],
@@ -49,6 +53,9 @@ function clearPdfAnalysis() {
   pdfName.textContent = 'Nenhum documento anexado';
   pdfAnalysis = undefined;
   pdfStatus.hidden = true;
+  pdfCoverage.hidden = true;
+  pdfCoverage.open = false;
+  pdfPages.replaceChildren();
 }
 
 function updateAnalyzer() {
@@ -131,15 +138,22 @@ pdfInput.addEventListener('change', async () => {
     run.signal.throwIfAborted();
     const pages = [];
     await renderer.analyzePdf(file, config, run.signal, (total, page) => {
-      if (page) pages.push({ category: page.category });
+      if (page) pages.push({ category: page.category, area: page.area });
       if (!run.signal.aborted) showStatus(`Analisando PDF: ${pages.length} de ${total} páginas.`);
     });
     if (run.signal.aborted) return;
-    pdfAnalysis = { filename: file.name.replace(/[\r\n]/g, ' '), pages: pages.length, ...classifyDocument(pages) };
+    const averageArea = pages.reduce((sum, page) => sum + page.area, 0) / pages.length;
+    pdfAnalysis = { filename: file.name.replace(/[\r\n]/g, ' '), pages: pages.length, averageArea, ...classifyDocument(pages) };
+    pdfPages.replaceChildren(...pages.map(({ area }, index) => {
+      const item = document.createElement('li');
+      item.textContent = `Página ${index + 1}: ${coveragePercent(area)}`;
+      return item;
+    }));
+    pdfCoverage.hidden = false;
     form.elements.paginas.value = pages.length;
     result.hidden = true;
     whatsappOrder.removeAttribute('href');
-    showStatus(`${pages.length} páginas importadas. Anexe o PDF original na conversa do WhatsApp.`);
+    showStatus(`${pages.length} páginas importadas. Cobertura média por face: ${coveragePercent(averageArea)}. Anexe o PDF original na conversa do WhatsApp.`);
   } catch (error) {
     if (!run.signal.aborted) {
       showStatus(AnalysisError && error instanceof AnalysisError
@@ -199,6 +213,7 @@ form.addEventListener('submit', event => {
   if (pdfAnalysis) {
     lines.push('', 'Análise do PDF:',
       'Arquivo: ' + pdfAnalysis.filename,
+      'Cobertura média por face: ' + coveragePercent(pdfAnalysis.averageArea),
       'Categoria de cobertura do analisador: ' + pdfAnalysis.automaticCategory + '%',
       'Vou anexar o PDF original nesta conversa.');
   }
