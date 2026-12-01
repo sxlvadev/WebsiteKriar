@@ -6,7 +6,163 @@ const form = document.getElementById('quote-form');
 const summary = document.getElementById('summary');
 const result = document.getElementById('result');
 const whatsappOrder = document.getElementById('whatsapp-order');
-form.addEventListener('input', () => {
+const service = form.elements.servico;
+const fields = document.getElementById('quote-fields');
+const analyzer = document.getElementById('quote-analyzer');
+const pdfInput = document.getElementById('quote-pdf-file');
+const pdfChoose = document.getElementById('quote-pdf-choose');
+const pdfName = document.getElementById('quote-pdf-name');
+const quoteItem = document.getElementById('quote-item');
+const customerPhone = form.elements.whatsappCliente;
+const pdfStatus = document.getElementById('quote-pdf-status');
+const printOptions = [
+  ['paginas', 'Páginas por exemplar', 'number'],
+  ['papel', 'Papel desejado'],
+  ['cores', 'Cor da impressão', ['Preto e branco', 'Colorido', 'Misto', 'Quero orientação']],
+  ['lados', 'Lados impressos', ['Somente frente', 'Frente e verso', 'Quero orientação']],
+];
+const finishing = ['acabamento', 'Acabamento'];
+const customization = [['produto', 'Produto'], ['estampa', 'Medidas da estampa'], ['locais', 'Locais da aplicação']];
+const specifications = {
+  'Impressos e xerox': [...printOptions, finishing],
+  'Livros e revistas': [...printOptions, ['capa', 'Papel da capa (opcional)']],
+  'Brindes personalizados': customization,
+  'Sublimação': customization,
+  'DTF UV': customization,
+  'DTF Têxtil': [...customization, ['tamanhos', 'Tamanhos e quantidades por tamanho']],
+  'Impressão 3D': [['cor3d', 'Cor desejada'], ['modelo', 'Arquivo 3D', ['Tenho STL ou 3MF', 'Preciso de modelagem']]],
+  'Encadernação': [['imprimir', 'A Kriar também vai imprimir?', ['Sim', 'Não']], finishing],
+  'Provas e materiais escolares': [
+    ['alunos', 'Número de alunos', 'number'], ['disciplinas', 'Número de disciplinas', 'number'],
+    ['aplicacoes', 'Aplicações por disciplina', 'number'], ...printOptions, finishing,
+  ],
+};
+const pdfServices = new Set(['Impressos e xerox', 'Livros e revistas', 'Provas e materiais escolares']);
+let catalogProduct;
+let pdfAnalysis;
+let pdfRun;
+
+function clearPdfAnalysis() {
+  pdfRun?.abort();
+  pdfRun = undefined;
+  pdfInput.value = '';
+  pdfName.textContent = 'Nenhum documento anexado';
+  pdfAnalysis = undefined;
+  pdfStatus.hidden = true;
+}
+
+function updateAnalyzer() {
+  const bindingPrint = service.value === 'Encadernação' && form.elements.imprimir?.value === 'Sim';
+  fields.querySelectorAll('[data-binding-print]').forEach(label => {
+    label.hidden = !bindingPrint;
+    label.lastElementChild.disabled = !bindingPrint;
+  });
+  analyzer.hidden = !pdfServices.has(service.value) && !bindingPrint;
+  analyzer.style.display = analyzer.hidden ? 'none' : '';
+  if (bindingPrint) fields.after(analyzer);
+}
+
+function renderFields() {
+  clearPdfAnalysis();
+  quoteItem.hidden = !service.value;
+  analyzer.style.display = '';
+  quoteItem.before(analyzer);
+  const binding = service.value === 'Encadernação';
+  const serviceFields = specifications[service.value] ?? [];
+  fields.replaceChildren(...[...serviceFields, ...(binding ? printOptions : [])].map(([name, title, type], index) => {
+    const label = document.createElement('label');
+    label.textContent = title;
+    if (index >= serviceFields.length) label.dataset.bindingPrint = '';
+    const control = document.createElement(Array.isArray(type) ? 'select' : 'input');
+    control.name = name;
+    if (Array.isArray(type)) {
+      control.add(new Option('Selecione', ''));
+      type.forEach(option => control.add(new Option(option)));
+    } else if (type === 'number') {
+      control.type = 'number';
+      control.min = '1';
+      control.step = '1';
+    } else {
+      control.maxLength = 160;
+    }
+    label.append(control);
+    return label;
+  }));
+  updateAnalyzer();
+}
+
+service.addEventListener('input', () => {
+  catalogProduct = undefined;
+  renderFields();
+});
+renderFields();
+form.elements.quantidade.setAttribute('aria-label', 'Quantidade de unidades ou exemplares');
+pdfChoose.addEventListener('click', () => pdfInput.click());
+pdfInput.addEventListener('change', async () => {
+  const file = pdfInput.files[0];
+  clearPdfAnalysis();
+  if (!file) return;
+  result.hidden = true;
+  whatsappOrder.removeAttribute('href');
+  const run = new AbortController();
+  pdfRun = run;
+  pdfStatus.hidden = false;
+  pdfStatus.textContent = 'Abrindo ' + file.name + '…';
+  const showStatus = message => { pdfStatus.textContent = message; };
+  let AnalysisError;
+  try {
+    const { getAnalysisConfig } = await import('./analisador/js/config.js');
+    const config = getAnalysisConfig(location);
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
+      showStatus('Selecione um arquivo PDF.');
+      return;
+    }
+    if (file.size > config.maxFileBytes) {
+      showStatus('O arquivo excede o limite de 100 MiB.');
+      return;
+    }
+    if (run.signal.aborted) return;
+    pdfName.textContent = file.name;
+    const [renderer, { classifyDocument }] = await Promise.all([
+      import('./analisador/js/pdf-renderer.js'),
+      import('./analisador/js/document-classifier.js'),
+    ]);
+    AnalysisError = renderer.AnalysisError;
+    run.signal.throwIfAborted();
+    const pages = [];
+    await renderer.analyzePdf(file, config, run.signal, (total, page) => {
+      if (page) pages.push({ category: page.category });
+      if (!run.signal.aborted) showStatus(`Analisando PDF: ${pages.length} de ${total} páginas.`);
+    });
+    if (run.signal.aborted) return;
+    pdfAnalysis = { filename: file.name.replace(/[\r\n]/g, ' '), pages: pages.length, ...classifyDocument(pages) };
+    form.elements.paginas.value = pages.length;
+    result.hidden = true;
+    whatsappOrder.removeAttribute('href');
+    showStatus(`${pages.length} páginas importadas. Anexe o PDF original na conversa do WhatsApp.`);
+  } catch (error) {
+    if (!run.signal.aborted) {
+      showStatus(AnalysisError && error instanceof AnalysisError
+        ? error.message : 'Não foi possível analisar o PDF. Tente outro arquivo ou informe as páginas manualmente.');
+    }
+  } finally {
+    if (pdfRun === run) pdfRun = undefined;
+  }
+});
+
+function normalizedPhone(value) {
+  const digits = value.replace(/\D/g, '');
+  if (/^[1-9]\d[2-9]\d{7,8}$/.test(digits)) return '+55' + digits;
+  return /^55[1-9]\d[2-9]\d{7,8}$/.test(digits) ? '+' + digits : '';
+}
+
+form.addEventListener('input', event => {
+  if (event.target.name === 'imprimir') {
+    clearPdfAnalysis();
+    updateAnalyzer();
+  }
+  if (event.target.name === 'paginas') clearPdfAnalysis();
+  customerPhone.setCustomValidity('');
   result.hidden = true;
   whatsappOrder.removeAttribute('href');
   form.elements.nome.setCustomValidity('');
@@ -14,19 +170,37 @@ form.addEventListener('input', () => {
 form.addEventListener('submit', event => {
   event.preventDefault();
   form.elements.nome.setCustomValidity(form.elements.nome.value.trim() ? '' : 'Preencha este campo.');
+  const phone = normalizedPhone(customerPhone.value);
+  customerPhone.setCustomValidity(phone ? '' : 'Informe um WhatsApp brasileiro com DDD.');
   if (!form.reportValidity()) return;
+  if (pdfRun) {
+    pdfStatus.textContent = 'Aguarde a análise do PDF para revisar o pedido.';
+    return;
+  }
   const data = new FormData(form);
   const lines = [
     'PEDIDO DE ORÇAMENTO — GRÁFICA KRIAR', '',
     `Nome: ${data.get('nome').trim()}`,
+    `WhatsApp do cliente: ${phone}`,
     `Serviço: ${data.get('servico')}`,
     `Quantidade: ${data.get('quantidade')}`
   ];
+  if (catalogProduct && !form.elements.produto) lines.push(`Produto: ${catalogProduct}`);
   const deadline = String(data.get('prazo') || '');
   if (deadline) lines.push(`Prazo desejado: ${deadline.split('-').reverse().join('/')}`);
   for (const [field, label] of [['medidas', 'Medidas'], ['arte', 'Arte'], ['recebimento', 'Recebimento']]) {
     const value = String(data.get(field) || '').trim();
     if (value) lines.push(`${label}: ${value}`);
+  }
+  for (const control of fields.querySelectorAll('input, select')) {
+    const value = String(data.get(control.name) || '').trim();
+    if (value) lines.push(control.parentElement.firstChild.textContent + ': ' + value);
+  }
+  if (pdfAnalysis) {
+    lines.push('', 'Análise do PDF:',
+      'Arquivo: ' + pdfAnalysis.filename,
+      'Categoria de cobertura do analisador: ' + pdfAnalysis.automaticCategory + '%',
+      'Vou anexar o PDF original nesta conversa.');
   }
   const details = String(data.get('detalhes') || '').trim();
   if (details) lines.push('', 'Detalhes do projeto:', details);
@@ -40,8 +214,8 @@ form.addEventListener('submit', event => {
   const destination = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(summary.value)}`;
   whatsappOrder.href = destination;
   whatsappOrder.hidden = false;
-  document.getElementById('copy-status').textContent = 'Pedido pronto! Confirme o envio no WhatsApp. Se ele não abrir, toque em “Abrir pedido no WhatsApp”.';
-  window.open(destination, '_blank', 'noopener,noreferrer');
+  document.getElementById('copy-status').textContent = 'Confira o resumo e abra o WhatsApp para enviar.';
+  summary.focus();
 });
 document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary.value);document.getElementById('copy-status').textContent='Pedido copiado!'}catch{summary.focus();summary.select();document.getElementById('copy-status').textContent='Selecione o texto e use a opção copiar do seu dispositivo.'}});
 document.getElementById('download').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([summary.value],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='pedido-orcamento-kriar.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
@@ -122,6 +296,9 @@ document.getElementById('download').addEventListener('click',()=>{const url=URL.
   const products = {"Canecas": {"service": "Brindes personalizados", "detail": "Informe a quantidade e a arte desejada."}, "Panfletos": {"service": "Impressos e xerox", "detail": "Informe formato, quantidade e impressão frente ou frente e verso."}, "Livros": {"service": "Livros e revistas", "detail": "Informe formato, páginas, quantidade e acabamento."}, "Brindes personalizados": {"service": "Brindes personalizados", "detail": "Conte qual produto deseja e a quantidade."}, "Agendas": {"service": "Brindes personalizados", "detail": "Informe a quantidade e os detalhes da personalização."}, "Impressão 3D": {"service": "Impressão 3D", "detail": "Envie seu modelo em 3MF ou STL para conferência."}, "Camisas": {"service": "Brindes personalizados", "detail": "Informe quantidade, tamanhos e a arte desejada."}, "Revistas": {"service": "Livros e revistas", "detail": "Informe formato, páginas, quantidade e acabamento."}, "Crachás": {"service": "Brindes personalizados", "detail": "Informe quantidade, medidas e dados da personalização."}, "Livretos": {"service": "Livros e revistas", "detail": "Informe formato, número de páginas e quantidade."}, "Encadernação": {"service": "Impressos e xerox", "detail": "Informe formato e quantidade de folhas e exemplares."}, "Informativos": {"service": "Impressos e xerox", "detail": "Informe formato, quantidade e número de páginas."}, "Impressão em Papel Comum": {"service": "Impressos e xerox", "detail": "Informe formato, quantidade e impressão colorida ou em preto e branco."}, "Impressão em Papéis Especiais": {"service": "Impressos e xerox", "detail": "Informe o tipo de papel desejado, formato e quantidade."}, "Impressão de Fotos": {"service": "Impressos e xerox", "detail": "Informe o tamanho das fotos e a quantidade."}, "Encadernação Espiral": {"service": "Impressos e xerox", "detail": "Informe formato, quantidade de folhas e número de exemplares."}, "Plastificação": {"service": "Impressos e xerox", "detail": "Informe o tamanho do material e a quantidade."}, "Cartões de Visita": {"service": "Impressos e xerox", "detail": ""}, "Tags Personalizadas": {"service": "Impressos e xerox", "detail": ""}, "Panfletos / Flyers": {"service": "Impressos e xerox", "detail": ""}, "Pastas com Orelha": {"service": "Impressos e xerox", "detail": ""}, "Receituários Personalizados": {"service": "Impressos e xerox", "detail": ""}, "Livretos e Cartilhas": {"service": "Livros e revistas", "detail": ""}, "Carteiras de Vacinação": {"service": "Impressos e xerox", "detail": ""}, "Cartões de Agradecimento": {"service": "Impressos e xerox", "detail": ""}, "Blocos e Talões": {"service": "Impressos e xerox", "detail": ""}, "Blocos de Rifas": {"service": "Impressos e xerox", "detail": ""}, "Crachás Personalizados": {"service": "Impressos e xerox", "detail": ""}, "Credenciais": {"service": "Impressos e xerox", "detail": ""}, "Bottons / Broches": {"service": "Brindes personalizados", "detail": ""}, "Canecas Personalizadas": {"service": "Brindes personalizados", "detail": ""}, "Marca-páginas": {"service": "Brindes personalizados", "detail": ""}, "Ímãs de Geladeira": {"service": "Brindes personalizados", "detail": ""}, "Cardápios Plastificados": {"service": "Impressos e xerox", "detail": ""}, "Cardápios em PVC": {"service": "Impressos e xerox", "detail": ""}, "Cadernos Capa Dura": {"service": "Brindes personalizados", "detail": ""}, "Agendas Personalizadas": {"service": "Brindes personalizados", "detail": ""}, "Blocos e Cadernetas": {"service": "Brindes personalizados", "detail": ""}, "Etiquetas Escolares": {"service": "Brindes personalizados", "detail": ""}, "Calendários de Parede": {"service": "Impressos e xerox", "detail": ""}, "Calendários de Parede Grandes": {"service": "Impressos e xerox", "detail": ""}, "Calendários de Destaque": {"service": "Impressos e xerox", "detail": ""}, "Calendários de Mesa Triangulares": {"service": "Impressos e xerox", "detail": ""}, "Calendários de Mesa Wire-O": {"service": "Impressos e xerox", "detail": ""}, "Ímãs com Calendário": {"service": "Impressos e xerox", "detail": ""}};
   const name = new URLSearchParams(window.location.search).get("produto");
   if (!Object.prototype.hasOwnProperty.call(products, name)) return;
-  form.elements.servico.value = products[name].service;
-  form.elements.detalhes.value = "Produto: " + name + "\n";
+  const catalogService = /^Encadernação/.test(name) ? 'Encadernação' : products[name].service;
+  service.value = catalogService;
+  renderFields();
+  if (form.elements.produto) form.elements.produto.value = name;
+  catalogProduct = name;
 })();
