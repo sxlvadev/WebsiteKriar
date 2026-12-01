@@ -143,6 +143,7 @@ pdfInput.addEventListener('change', async () => {
     pdfAnalysis = {
       filename: file.name.replace(/[\r\n]/g, ' '), pages: pages.length, averageArea,
       colorPages: colorPages.length,
+      mixedColorAverage: colorPages.length ? colorPages.reduce((sum, page) => sum + page.area, 0) / colorPages.length : null,
       mixedPageColors: pages.map(page => page.hasColor ? 'C' : 'P').join(''),
       mixedColorCoverage: colorPages.length ? classifyDocument(colorPages).automaticCategory : null,
       ...classifyDocument(pages),
@@ -216,7 +217,8 @@ form.addEventListener('submit', event => {
         'Páginas com cor detectada por exemplar: ' + pdfAnalysis.colorPages,
         'Páginas sem cor detectada por exemplar: ' + (pdfAnalysis.pages - pdfAnalysis.colorPages),
         'Sequência de impressão (C=colorida, P=P&B): ' + pdfAnalysis.mixedPageColors,
-        ...(pdfAnalysis.mixedColorCoverage === null ? [] : [
+        ...(pdfAnalysis.mixedColorCoverage === null ? ['Faixa das páginas coloridas: Não se aplica (sem páginas coloridas)'] : [
+          'Cobertura média das páginas coloridas: ' + coveragePercent(pdfAnalysis.mixedColorAverage),
           'Faixa das páginas coloridas: ' + pdfAnalysis.mixedColorCoverage + '%',
         ]),
       ] : []),
