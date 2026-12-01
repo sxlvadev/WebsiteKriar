@@ -139,7 +139,14 @@ pdfInput.addEventListener('change', async () => {
     });
     if (run.signal.aborted) return;
     const averageArea = pages.reduce((sum, page) => sum + page.area, 0) / pages.length;
-    pdfAnalysis = { filename: file.name.replace(/[\r\n]/g, ' '), pages: pages.length, averageArea, colorPages: pages.filter(page => page.hasColor).length, ...classifyDocument(pages) };
+    const colorPages = pages.filter(page => page.hasColor);
+    pdfAnalysis = {
+      filename: file.name.replace(/[\r\n]/g, ' '), pages: pages.length, averageArea,
+      colorPages: colorPages.length,
+      mixedPageColors: pages.map(page => page.hasColor ? 'C' : 'P').join(''),
+      mixedColorCoverage: colorPages.length ? classifyDocument(colorPages).automaticCategory : null,
+      ...classifyDocument(pages),
+    };
     form.elements.paginas.value = pages.length;
     result.hidden = true;
     whatsappOrder.removeAttribute('href');
@@ -208,6 +215,10 @@ form.addEventListener('submit', event => {
       ...(data.get('cores') === 'Misto' ? [
         'Páginas com cor detectada por exemplar: ' + pdfAnalysis.colorPages,
         'Páginas sem cor detectada por exemplar: ' + (pdfAnalysis.pages - pdfAnalysis.colorPages),
+        'Sequência de impressão (C=colorida, P=P&B): ' + pdfAnalysis.mixedPageColors,
+        ...(pdfAnalysis.mixedColorCoverage === null ? [] : [
+          'Faixa das páginas coloridas: ' + pdfAnalysis.mixedColorCoverage + '%',
+        ]),
       ] : []),
       'Vou anexar o PDF original nesta conversa.');
   }
