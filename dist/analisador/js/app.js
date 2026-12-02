@@ -38,7 +38,7 @@ let summary;
 let pricing;
 
 function fileLimits() {
-  return `Até ${mib(analysisConfig.maxFileBytes)} MiB e ${analysisConfig.maxPages} páginas`;
+  return `Até ${sizeFormat.format(analysisConfig.maxFileBytes / 1_000_000)} MB e ${analysisConfig.maxPages} páginas`;
 }
 
 function settings() {
