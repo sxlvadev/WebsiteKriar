@@ -3,7 +3,7 @@ export const analysisConfig = Object.freeze({
   basis: "pagina-pdf-inteira",
   longEdgePixels: 1200,
   whiteTolerance: 8,
-  maxFileBytes: 100 * 1024 * 1024,
+  maxFileBytes: 50_000_000,
   maxPages: 500,
 });
 
