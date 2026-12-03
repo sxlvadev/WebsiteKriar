@@ -87,4 +87,10 @@ O preview compila o projeto e serve a pasta `dist/`. Abra [a página inicial loc
 
 ## Publicação
 
+### Medição de visitas
+
+O Google Analytics 4 é ativado nas páginas públicas depois do aceite em “Medição de visitas”. A escolha pode ser alterada em “Preferências de cookies”, no rodapé. O fluxo da Gráfica usa a medição otimizada desativada. O código em `dist/analytics.js` registra a página sem a consulta ou âncora da URL e envia o evento `clique_whatsapp_orcamento` sem parâmetros do pedido.
+
+Para conferir a instalação, abra o site, aceite a medição e verifique as visualizações no relatório em tempo real do GA4. Ao recusar, a tag permanece bloqueada. O catálogo desativado e a Gestão Kriar ficam fora dessa medição.
+
 A Vercel usa a configuração de `vercel.json`: instala as dependências com `npm ci`, executa `npm run build` e publica `dist/`. O build inclui o PDF.js em `dist/analisador/vendor/pdfjs/` para que a biblioteca e o worker sejam servidos pelo domínio da gráfica.

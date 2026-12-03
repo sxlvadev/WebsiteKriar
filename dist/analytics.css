@@ -1,0 +1,31 @@
+.analytics-preferences {
+  position: fixed;
+  z-index: 100;
+  inset: auto 1rem 1rem auto;
+  width: min(24rem, calc(100% - 2rem));
+  padding: 1rem;
+  border: 1px solid #424246;
+  border-radius: .75rem;
+  background: #121214;
+  color: #f7f7f8;
+}
+
+.analytics-preferences h2 { margin: 0 0 .5rem; font-size: 1rem; }
+.analytics-preferences p { margin: 0 0 .75rem; font-size: .9rem; }
+.analytics-preferences a { text-decoration: underline; }
+.analytics-preferences div { display: flex; gap: .5rem; }
+.analytics-preferences button {
+  padding: .5rem .75rem;
+  border: 1px solid #77777d;
+  border-radius: .35rem;
+  color: #f7f7f8;
+  background: #1d1d20;
+}
+.analytics-preferences-link {
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: .35rem 0;
+  text-decoration: underline;
+}
