@@ -4,6 +4,10 @@ Site da Gráfica Kriar, em São Luís (MA). O cliente pode conhecer os serviços
 
 [Acessar o site](https://www.graficakriar.com.br/)
 
+## Aparência na Pesquisa Google
+
+A página inicial define o título e a descrição da Gráfica Kriar em São Luís, o nome do site com dados estruturados `WebSite` e o favicon quadrado em `dist/assets/favicon-kriar.png`. Após publicar mudanças nesses dados, solicite nova indexação da página inicial pelo Google Search Console.
+
 ## Páginas do site
 
 | Página | O que o cliente encontra |
