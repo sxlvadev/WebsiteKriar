@@ -26,6 +26,8 @@ Ao pedir orçamento pelo catálogo, o formulário recebe o produto e o serviço 
 
 ## Produtos do catálogo
 
+O catálogo está disponível pelo menu e pelo botão **Ver catálogo** na página inicial. Cada produto oferece um atalho para o formulário de orçamento. A página do catálogo também faz parte do sitemap.
+
 | Categoria | Produtos |
 | --- | --- |
 | Impressão e acabamento | Impressão em papel comum e em papéis especiais, impressão de fotos, encadernação espiral e plastificação. |
@@ -48,7 +50,7 @@ Ao pedir orçamento pelo catálogo, o formulário recebe o produto e o serviço 
 | --- | --- |
 | Colorida | Aplica a tabela colorida ao PDF inteiro. A média das categorias de todas as páginas define a faixa de cobertura. A faixa de tiragem muda a partir de 100 exemplares. |
 | Preto e branco | Usa o preço por folha física de texto comum em sulfite, conforme impressora, formato, lados e tiragem. As faixas são de 1 a 100 e de 101 exemplares em diante. A faixa de 50% de margem também vale acima de 1.000 exemplares, inclusive para as folhas P&B do modo misto. |
-| Mista | Detecta cor por página. A média das categorias das páginas com cor define a faixa colorida. Em frente e verso, uma face com cor já faz a folha inteira entrar na tabela colorida. Folhas inteiramente P&B usam a tabela P&B. |
+| Mista | Detecta cor por página. Na impressão só frente, a faixa colorida usa a média das categorias das páginas com cor. Em frente e verso, basta uma face ter cor para a folha entrar na tabela colorida, e a faixa é calculada pelo índice visual médio das folhas coloridas. Folhas inteiramente P&B usam a tabela P&B. |
 
 Em frente e verso, se o PDF tiver um número ímpar de páginas, a última folha de cada exemplar usa a tarifa de frente. Por exemplo, um PDF de dez páginas com apenas a capa colorida gera uma folha colorida e quatro P&B por exemplar no modo misto.
 
@@ -95,6 +97,6 @@ O preview compila o projeto e serve a pasta `dist/`. Abra [a página inicial loc
 
 O Google Analytics 4 é ativado nas páginas públicas depois do aceite em “Medição de visitas”. A escolha pode ser alterada em “Preferências de cookies”, no rodapé. O fluxo da Gráfica usa a medição otimizada desativada. O código em `dist/analytics.js` registra a página sem a consulta ou âncora da URL e envia o evento `clique_whatsapp_orcamento` sem parâmetros do pedido.
 
-Para conferir a instalação, abra o site, aceite a medição e verifique as visualizações no relatório em tempo real do GA4. Ao recusar, a tag permanece bloqueada. O catálogo desativado e a Gestão Kriar ficam fora dessa medição.
+Para conferir a instalação, abra o site, aceite a medição e verifique as visualizações no relatório em tempo real do GA4. Ao recusar, a tag permanece bloqueada. A medição inclui o catálogo público. A Gestão Kriar usa um projeto separado.
 
 A Vercel usa a configuração de `vercel.json`: instala as dependências com `npm ci`, executa `npm run build` e publica `dist/`. O build inclui o PDF.js em `dist/analisador/vendor/pdfjs/` para que a biblioteca e o worker sejam servidos pelo domínio da gráfica.
