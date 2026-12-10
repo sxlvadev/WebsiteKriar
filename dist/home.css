@@ -1,0 +1,78 @@
+.home-hero {
+  align-items: center;
+  column-gap: clamp(1.5rem, 5vw, 5rem);
+  padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+
+.home-hero .eyebrow {
+  margin-bottom: 1rem;
+  color: var(--cyan);
+  font-size: .9375rem;
+  letter-spacing: .02em;
+}
+
+.home-hero h1 {
+  max-width: 13ch;
+  margin-bottom: 1.25rem;
+  font-size: clamp(2.45rem, 5.2vw, 5.5rem);
+  line-height: 1.04;
+  letter-spacing: -.055em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.home-hero .intro {
+  max-width: 44ch;
+  font-size: clamp(1rem, 1.6vw, 1.125rem);
+}
+
+.home-hero .main-product-photo {
+  min-height: 0;
+  margin: 0;
+}
+
+.home-hero .main-product-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: .875rem;
+}
+
+.home-secondary {
+  min-height: 48px;
+  color: #f7f7f8;
+  background: #171719;
+  border: 1px solid #57575d;
+}
+
+.home-hero .hero-actions .button {
+  min-height: 48px;
+}
+
+.home-hero + .services {
+  padding-block-start: clamp(2rem, 4vw, 4rem);
+}
+
+.home-hero + .services .section-head {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.home-hero + .services .text-button {
+  min-height: 44px;
+}
+
+@media (max-width: 740px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero .button,
+  .home-hero + .services .button {
+    transition: none;
+  }
+}

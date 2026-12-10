@@ -6,7 +6,7 @@ Site da Gráfica Kriar, em São Luís (MA). O cliente pode conhecer os serviços
 
 ## Aparência na Pesquisa Google
 
-O texto de abertura apresenta a Gráfica Kriar como uma gráfica em São Luís (MA) e menciona os serviços. A página inicial usa o título “Grafica Kriar | Impressões e brindes” e uma descrição que menciona os serviços em São Luís. O nome do site é configurado pelos dados estruturados `WebSite`, e o favicon quadrado fica em `dist/assets/favicon-kriar.png`. Após publicar mudanças nesses dados, solicite nova indexação da página inicial pelo Google Search Console.
+A abertura da página inicial destaca a localização em São Luís (MA), os serviços e o botão de orçamento. A seção de serviços aparece antes da vitrine de produtos. A página inicial usa o título “Grafica Kriar | Impressões e brindes” e uma descrição que menciona os serviços em São Luís. O nome do site é configurado pelos dados estruturados `WebSite`, e o favicon quadrado fica em `dist/assets/favicon-kriar.png`. Após publicar mudanças nesses dados, solicite nova indexação da página inicial pelo Google Search Console.
 
 ## Páginas do site
 
