@@ -6,7 +6,7 @@ Site da Gráfica Kriar, em São Luís (MA). O cliente pode conhecer os serviços
 
 ## Aparência na Pesquisa Google
 
-A página inicial usa o título “Grafica Kriar | Impressões e brindes” e uma descrição que menciona os serviços em São Luís. O nome do site é configurado pelos dados estruturados `WebSite`, e o favicon quadrado fica em `dist/assets/favicon-kriar.png`. Após publicar mudanças nesses dados, solicite nova indexação da página inicial pelo Google Search Console.
+O texto de abertura apresenta a Gráfica Kriar como uma gráfica em São Luís (MA) e menciona os serviços. A página inicial usa o título “Grafica Kriar | Impressões e brindes” e uma descrição que menciona os serviços em São Luís. O nome do site é configurado pelos dados estruturados `WebSite`, e o favicon quadrado fica em `dist/assets/favicon-kriar.png`. Após publicar mudanças nesses dados, solicite nova indexação da página inicial pelo Google Search Console.
 
 ## Páginas do site
 
@@ -20,7 +20,7 @@ A página inicial usa o título “Grafica Kriar | Impressões e brindes” e um
 
 ## Serviços e orçamento
 
-A página inicial apresenta **impressos e xerox**, **brindes personalizados**, **livros e revistas** e **impressão 3D**. A seção *Como funciona* explica como escolher o produto, acertar os detalhes e aprovar a arte e o orçamento. As perguntas frequentes abordam arte pronta, envio de arquivos, pagamento, entrega e retirada.
+O primeiro cartão de serviços destaca **impressão e xerox** em São Luís, com impressão de documentos em preto e branco ou colorido. A página inicial também apresenta **impressos e xerox**, **brindes personalizados**, **livros e revistas** e **impressão 3D**. A seção *Como funciona* explica como escolher o produto, acertar os detalhes e aprovar a arte e o orçamento. As perguntas frequentes abordam arte pronta, envio de arquivos, pagamento, entrega e retirada.
 
 Ao pedir orçamento pelo catálogo, o formulário recebe o produto e o serviço correspondente. O cliente informa nome, quantidade, prazo, medidas, situação da arte, forma de recebimento e detalhes do pedido. O site organiza essas informações em uma mensagem para WhatsApp. Também é possível copiar ou baixar o pedido.
 
