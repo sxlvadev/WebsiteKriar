@@ -32,8 +32,8 @@ export const prices = {
 };
 
 export const bookTiers = {
-  ate99: { id: "ate99", label: "1 a 99 livros", marginPercent: 80 },
-  aPartir100: { id: "aPartir100", label: "100 livros ou mais", marginPercent: 50 },
+  ate99: { id: "ate99", label: "1 a 99 exemplares", marginPercent: 80 },
+  aPartir100: { id: "aPartir100", label: "100 exemplares ou mais", marginPercent: 50 },
 };
 
 // A faixa large usa margem de 50% a partir de 101 exemplares.

@@ -26,7 +26,7 @@ Ao pedir orçamento pelo catálogo, o formulário recebe o produto e o serviço 
 
 ## Produtos do catálogo
 
-O catálogo está disponível pelo menu e pelo botão **Ver catálogo** na página inicial. Cada produto oferece um atalho para o formulário de orçamento. A página do catálogo também faz parte do sitemap.
+O catálogo está disponível pelo menu e pelo botão **Ver catálogo** na página inicial. Nos detalhes de cada produto, o botão amarelo **Pedir orçamento** abre o formulário. A página do catálogo também faz parte do sitemap.
 
 | Categoria | Produtos |
 | --- | --- |

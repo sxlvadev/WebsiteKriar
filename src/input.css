@@ -905,3 +905,16 @@ input, select, textarea,
 #quote-pdf-choose { width: auto; flex: none; padding: .65rem .9rem; }
 #quote-pdf-name { min-width: 0; overflow-wrap: anywhere; color: #b8b8bf; font-size: .875rem; }
 #quote-pdf-status { margin: .75rem 0 0; font-size: .875rem; }
+
+@layer components {
+  .catalog-service .catalog-order-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #111;
+    background: var(--yellow);
+    padding: .65rem 1rem;
+    margin-top: 1rem;
+    white-space: normal;
+  }
+}
