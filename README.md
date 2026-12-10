@@ -100,3 +100,5 @@ O Google Analytics 4 é ativado nas páginas públicas depois do aceite em “Me
 Para conferir a instalação, abra o site, aceite a medição e verifique as visualizações no relatório em tempo real do GA4. Ao recusar, a tag permanece bloqueada. A medição inclui o catálogo público. A Gestão Kriar usa um projeto separado.
 
 A Vercel usa a configuração de `vercel.json`: instala as dependências com `npm ci`, executa `npm run build` e publica `dist/`. O build inclui o PDF.js em `dist/analisador/vendor/pdfjs/` para que a biblioteca e o worker sejam servidos pelo domínio da gráfica.
+
+Os campos do orçamento usam a mesma altura, tipografia, borda e indicação de foco nos campos fixos e nos campos específicos de cada serviço.

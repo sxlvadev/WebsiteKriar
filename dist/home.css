@@ -148,3 +148,70 @@
     grid-template-columns: clamp(5rem, 24vw, 10rem) minmax(0, 1fr);
   }
 }
+
+#quote-form {
+  --quote-control-bg: #151517;
+  --quote-control-border: #58585f;
+  --quote-label-color: #f7f7f8;
+}
+
+#quote-form > label,
+#quote-form .form-row > label,
+#quote-form .choice-fieldset legend,
+#quote-form #quote-pdf-title {
+  color: var(--quote-label-color);
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+#quote-form :is(input:not([type="radio"], [type="file"], [type="hidden"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: .75rem .875rem;
+  border: 1px solid var(--quote-control-border);
+  border-radius: .5rem;
+  background-color: var(--quote-control-bg);
+  box-shadow: none;
+  color: var(--quote-label-color);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+#quote-form select {
+  padding-inline-end: 2.25rem;
+}
+
+#quote-form textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+#quote-form :is(input, textarea)::placeholder {
+  color: #adadb5;
+  opacity: 1;
+}
+
+#quote-form :is(input:not([type="radio"]), select, textarea):focus-visible {
+  border-color: var(--cyan);
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+#quote-form .choice-radio {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+#quote-form .choice-radio > span {
+  cursor: inherit;
+}
+
+#quote-form .choice-fieldset {
+  --choice-color: var(--cyan);
+}
+
+#quote-form #quote-pdf-choose {
+  min-height: 44px;
+}
