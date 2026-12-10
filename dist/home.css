@@ -120,6 +120,7 @@
 
 #servicos .service-card .catalog-art img {
   object-fit: contain;
+  border-radius: .5rem;
 }
 
 #servicos .service-card .card-body {
